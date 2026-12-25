@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: screening-ballot
+    runtime: node
+    plan: free
+    buildCommand: node --test test.mjs
+    startCommand: node server.mjs
+    healthCheckPath: /
+    autoDeployTrigger: "off"
+    envVars:
+      - key: NODE_VERSION
+        value: 24.19.0
+      - key: HOST
+        value: 0.0.0.0
+      - key: GENRANK_API_KEY
+        sync: false

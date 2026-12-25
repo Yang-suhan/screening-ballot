@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="영화 모임에서 순위에 휩쓸리지 않고 다 같이 볼 한국 영화를 고르는 투표 도구.">
+<title>오늘의 상영표</title>
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.mjs"></script>
+</head>
+<body>
+<header><a href="/" class="brand">오늘의 상영표</a><span class="edition">한국 영화 모임</span></header>
+<main>
+<section id="stage" aria-labelledby="stage-title">
+<h1 id="stage-title">오늘의 상영표</h1>
+<img class="hero" src="/cinema.webp" width="1000" height="563" alt="" fetchpriority="high">
+<p class="intro">한 기기를 돌려 가며 각자 보고 싶은 영화에 투표하세요. AI 언급 순위는 투표가 끝나면 공개됩니다.</p>
+<form id="setup">
+<p id="people-label" class="group-label">함께 볼 인원</p>
+<div class="stepper" role="group" aria-labelledby="people-label">
+<button type="button" data-step="-1" aria-label="인원 줄이기">−</button>
+<output id="people" aria-live="polite">3</output>
+<button type="button" data-step="1" aria-label="인원 늘리기">+</button>
+</div>
+<button class="primary" type="submit">후보 뽑기</button>
+</form>
+<p id="feedback" role="status"></p>
+</section>
+<aside id="source">
+<a href="https://www.genrank.com/ko-kr/c/content-film-korean">출처 GenRank.com</a>
+<p>한국 영화 카테고리의 AI 언급 순위를 사용합니다. 관객 수나 작품 평점과는 별개의 지표입니다.</p>
+</aside>
+</main>
+<template id="home"></template>
+</body>
+</html>
