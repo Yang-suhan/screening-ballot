@@ -14,15 +14,9 @@
 <section id="stage" aria-labelledby="stage-title">
 <h1 id="stage-title">오늘의 상영표</h1>
 <img class="hero" src="/cinema.webp" width="1000" height="563" alt="" fetchpriority="high">
-<p class="intro">한 기기를 돌려 가며 각자 보고 싶은 영화에 투표하세요. AI 언급 순위는 투표가 끝나면 공개됩니다.</p>
+<p class="intro">방을 만들고 링크를 공유하세요. 각자 기기에서 영화에 투표하면, 마감 후 결과와 AI 언급 순위가 함께 공개됩니다.</p>
 <form id="setup">
-<p id="people-label" class="group-label">함께 볼 인원</p>
-<div class="stepper" role="group" aria-labelledby="people-label">
-<button type="button" data-step="-1" aria-label="인원 줄이기">−</button>
-<output id="people" aria-live="polite">3</output>
-<button type="button" data-step="1" aria-label="인원 늘리기">+</button>
-</div>
-<button class="primary" type="submit">후보 뽑기</button>
+<button class="primary" type="submit">투표방 만들기</button>
 </form>
 <p id="feedback" role="status"></p>
 </section>
@@ -31,6 +25,5 @@
 <p>한국 영화 카테고리의 AI 언급 순위를 사용합니다. 관객 수나 작품 평점과는 별개의 지표입니다.</p>
 </aside>
 </main>
-<template id="home"></template>
 </body>
 </html>

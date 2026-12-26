@@ -1,6 +1,7 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
+import { createRooms, readJson, RoomError } from './rooms.mjs';
 
 const category = 'content-film-korean';
 const upstream = new URL('https://www.genrank.com/api/v2/categories/content-film-korean/rankings?language=ko&limit=24');
@@ -40,6 +41,7 @@ function normalize(data) {
 }
 
 export function createApp({ key, sample = false, request = fetch, now = Date.now } = {}) {
+  const rooms = createRooms(now);
   let cached;
   let expiry = 0;
   let retryAt = 0;
@@ -72,22 +74,50 @@ export function createApp({ key, sample = false, request = fetch, now = Date.now
     return pending;
   }
 
+  async function dataset() {
+    if (sample) return { sample: true, week: null, films: sampleFilms };
+    if (!key) throw new RoomError(503, '서버에 GenRank 무료 API 키를 설정해 주세요.');
+    try {
+      return await readFilms();
+    } catch {
+      throw new RoomError(503, 'GenRank 영화 데이터를 잠시 가져올 수 없어요. 잠시 뒤 다시 시도해 주세요.');
+    }
+  }
+
   return createServer(async (req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'no-referrer');
     res.setHeader('Content-Security-Policy', "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'");
+    const path = req.url.split('?')[0];
+    const room = /^\/api\/rooms\/([A-Za-z0-9_-]{16})(?:\/(vote|close))?$/.exec(path);
+    if (path === '/api/films' || path === '/api/rooms' || room) {
+      const method = path === '/api/rooms' || room?.[2] ? 'POST' : 'GET';
+      if (req.method !== method) {
+        res.setHeader('Allow', method);
+        return json(res, 405, { message: '지원하지 않는 요청입니다.' });
+      }
+      try {
+        if (path === '/api/films') {
+          const data = await dataset();
+          const films = data.films.map(({ name }) => ({ name })).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+          return json(res, 200, { ...data, films });
+        }
+        if (path === '/api/rooms') {
+          await readJson(req);
+          return json(res, 201, rooms.create(await dataset()));
+        }
+        if (!room[2]) return json(res, 200, rooms.get(room[1]));
+        const payload = await readJson(req);
+        const result = room[2] === 'vote' ? rooms.vote(room[1], payload) : rooms.close(room[1], payload);
+        return json(res, 200, result);
+      } catch (error) {
+        if (error instanceof RoomError) return json(res, error.status, { message: error.message });
+        return json(res, 500, { message: '요청을 처리하지 못했어요. 다시 시도해 주세요.' });
+      }
+    }
     if (req.method !== 'GET') {
       res.setHeader('Allow', 'GET');
       return json(res, 405, { message: 'GET만 지원합니다.' });
-    }
-    const path = req.url.split('?')[0];
-    if (path === '/api/films') {
-      if (sample) return json(res, 200, { sample: true, week: null, films: sampleFilms });
-      if (!key) return json(res, 503, { message: '서버에 GenRank 무료 API 키를 설정해 주세요.' });
-      try {
-        return json(res, 200, await readFilms());
-      } catch {
-        return json(res, 503, { message: 'GenRank 영화 데이터를 잠시 가져올 수 없어요. 잠시 뒤 다시 시도해 주세요.' });
-      }
     }
     const entry = publicFiles.get(path);
     if (!entry) return json(res, 404, { message: '페이지를 찾을 수 없습니다.' });
